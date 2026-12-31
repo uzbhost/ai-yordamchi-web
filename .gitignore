@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime user data & uploads
+data/inquiries.json
+data/uploads/*
+!data/uploads/.gitkeep
+data/*.tmp
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

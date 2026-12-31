@@ -1,0 +1,136 @@
+/* ==========================================================================
+   AI Yordamchi — Design System Tokens
+   Calm, high-craft SaaS palette with Light & Dark themes.
+   No purple-on-dark, no glowing outlines, generous negative space.
+   ========================================================================== */
+
+:root {
+  /* Brand Accent — Refined Cobalt / Azure (Telegram heritage, elevated) */
+  --accent-h: 210;
+  --accent-s: 90%;
+  --accent-l: 40%;
+  --accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+  --accent-hover: hsl(var(--accent-h), var(--accent-s), 34%);
+  --accent-soft: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.08);
+  --accent-soft-hover: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.14);
+  --accent-ink: #ffffff;
+
+  /* Neutral Light Surfaces */
+  --bg: #f7f8fa;
+  --bg-subtle: #eff2f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-inset: #f2f4f7;
+  --surface-header: rgba(247, 248, 250, 0.84);
+
+  /* Neutral Light Ink */
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --ink-subtle: #94a3b8;
+
+  /* Borders & Hairlines */
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-focus: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.55);
+
+  /* Semantic Status Colors (Restrained) */
+  --success: #0f766e;
+  --success-soft: rgba(15, 118, 110, 0.09);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.1);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.09);
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 24px 60px -16px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.5rem, 2.2vw, 1.875rem);
+  --text-3xl: clamp(1.85rem, 3vw, 2.5rem);
+  --text-4xl: clamp(2.25rem, 4.4vw, 3.65rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 1220px;
+  --container-narrow: 860px;
+  --header-height: 70px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 380ms;
+}
+
+[data-theme='dark'] {
+  --accent-h: 204;
+  --accent-s: 88%;
+  --accent-l: 60%;
+  --accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+  --accent-hover: hsl(var(--accent-h), var(--accent-s), 68%);
+  --accent-soft: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.13);
+  --accent-soft-hover: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2);
+  --accent-ink: #07131f;
+
+  --bg: #0b0f14;
+  --bg-subtle: #10151c;
+  --surface: #131922;
+  --surface-raised: #18202c;
+  --surface-inset: #0e131a;
+  --surface-header: rgba(11, 15, 20, 0.82);
+
+  --ink: #f1f5f9;
+  --ink-secondary: #b6c2d2;
+  --ink-muted: #8a99ad;
+  --ink-subtle: #64748b;
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.6);
+
+  --success: #2dd4bf;
+  --success-soft: rgba(45, 212, 191, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 28px 70px -18px rgba(0, 0, 0, 0.6);
+}

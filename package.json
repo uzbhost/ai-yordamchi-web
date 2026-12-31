@@ -1,0 +1,16 @@
+{
+  "name": "ai-yordamchi-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Yordamchi (@AiYordamci_bot) — Multi-language SaaS web platform with secure Node.js CMS API",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "hash-password": "node scripts/hash-password.mjs"
+  }
+}

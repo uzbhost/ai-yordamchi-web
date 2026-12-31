@@ -1,0 +1,18 @@
+{
+  "botHandle": "@AiYordamci_bot",
+  "botUrl": "https://t.me/AiYordamci_bot",
+  "features": {
+    "videoGenerationAvailable": false
+  },
+  "contact": {
+    "supportTelegram": "",
+    "supportEmail": "",
+    "supportHours": {
+      "uz": "",
+      "ru": "",
+      "en": ""
+    }
+  },
+  "plans": [],
+  "pricingUpdatedAt": null
+}
