@@ -424,7 +424,7 @@ export default {
         extras: ['Extended capabilities according to backend configuration'],
       },
     ],
-    backendBanner: 'Plan values can be updated through the Admin Panel or the protected /api/admin/config endpoint.',
+    backendBanner: 'The latest pricing and limit details are always available in the official Telegram bot.',
   },
   news: {
     eyebrow: 'Official Announcements',

@@ -131,7 +131,7 @@ export function renderPricingPage() {
 
         <div class="notice notice--info" style="margin-top:2rem;">
           ${icon('info', 'notice-icon')}
-          <span>${escapeHtml(t.pricing.backendBanner)} <a href="/admin" class="text-link" data-link>${escapeHtml(t.nav.admin)}</a></span>
+          <span>${escapeHtml(t.pricing.backendBanner)}</span>
         </div>
       </div>
     </section>

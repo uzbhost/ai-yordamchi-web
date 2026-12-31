@@ -49,10 +49,6 @@ export function renderNewsListMarkup() {
             ${icon('telegram')}
             <span>${escapeHtml(t.common.openBot)}</span>
           </a>
-          <a href="/admin" class="btn btn--secondary" data-link>
-            ${icon('settings')}
-            <span>${escapeHtml(t.nav.admin)}</span>
-          </a>
         </div>
       </div>
     `;

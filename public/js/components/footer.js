@@ -41,7 +41,6 @@ export function renderFooter() {
             <li><a href="/news" data-link>${escapeHtml(t.nav.news)}</a></li>
             <li><a href="/faq" data-link>${escapeHtml(t.nav.faq)}</a></li>
             <li><a href="/contact" data-link>${escapeHtml(t.nav.contact)}</a></li>
-            <li><a href="/admin" data-link>${escapeHtml(t.nav.admin)}</a></li>
           </ul>
         </div>
 
@@ -58,6 +57,7 @@ export function renderFooter() {
       <div class="footer-bottom">
         <span>${escapeHtml(copyright)}</span>
         <span class="mono">${escapeHtml(t.footer.botNote)}</span>
+        <a href="/admin" class="footer-admin-link" data-link>${escapeHtml(t.nav.admin)}</a>
       </div>
     </div>
   </footer>

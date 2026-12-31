@@ -977,6 +977,18 @@
   color: var(--ink-muted);
 }
 
+.footer-admin-link {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.footer-admin-link:hover {
+  opacity: 1;
+  color: var(--ink);
+}
+
 /* ---------- Page Banner (Inner Pages) ---------- */
 .page-hero {
   padding-block: clamp(3rem, 5.5vw, 4.75rem) clamp(2rem, 3.5vw, 3rem);

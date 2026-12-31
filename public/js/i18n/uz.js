@@ -424,7 +424,7 @@ export default {
         extras: ['Kengaytirilgan ustuvor xizmatlar (backend sozlamasiga muvofiq)'],
       },
     ],
-    backendBanner: 'Tarif qiymatlarini Admin paneli orqali yoki /api/admin/config endpointi yordamida yangilash mumkin.',
+    backendBanner: 'Tarif va limitlar haqidagi eng so‘nggi ma’lumotlar rasmiy Telegram botda ko‘rsatiladi.',
   },
   news: {
     eyebrow: 'Rasmiy e’lonlar',

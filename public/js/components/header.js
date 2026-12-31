@@ -118,7 +118,6 @@ export function renderHeader(currentPath) {
         <a href="/privacy" data-link>${escapeHtml(t.nav.privacy)}</a>
         <a href="/security" data-link>${escapeHtml(t.nav.security)}</a>
         <a href="/terms" data-link>${escapeHtml(t.nav.terms)}</a>
-        <a href="/admin" data-link>${escapeHtml(t.nav.admin)}</a>
       </div>
     </div>
   </aside>

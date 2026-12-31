@@ -4,6 +4,8 @@ import path from 'node:path';
 import {
   ROOT_DIR,
   UPLOADS_DIR,
+  initStore,
+  getDbStatus,
   getConfig,
   saveConfig,
   getAllNews,
@@ -13,6 +15,7 @@ import {
   deleteNewsArticle,
   getInquiries,
   addInquiry,
+  getUploadedFile,
 } from './store.mjs';
 import {
   isAuthConfigured,
@@ -170,14 +173,14 @@ function requireAdmin(req, res) {
   return session;
 }
 
-function serveHtmlRoute(res, pathname) {
+async function serveHtmlRoute(res, pathname) {
   const clean = pathname.replace(/\/+$/, '') || '/';
   let status = 200;
   let meta = ROUTE_META[clean];
 
   if (!meta && clean.startsWith('/news/')) {
     const slug = decodeURIComponent(clean.slice('/news/'.length));
-    const found = getPublicNews().find((item) => item.slug === slug);
+    const found = (await getPublicNews()).find((item) => item.slug === slug);
     if (found) {
       meta = {
         title: `${found.title?.uz || found.title?.en || found.title?.ru || 'Yangilik'} — AI Yordamchi`,
@@ -231,7 +234,7 @@ const server = http.createServer(async (req, res) => {
   try {
     // Health endpoint
     if (pathname === '/api/health' && method === 'GET') {
-      return sendJson(res, 200, { ok: true, authConfigured: isAuthConfigured() });
+      return sendJson(res, 200, { ok: true, authConfigured: isAuthConfigured(), storage: getDbStatus() });
     }
 
     // Dynamic robots.txt
@@ -244,7 +247,7 @@ const server = http.createServer(async (req, res) => {
     // Dynamic sitemap.xml
     if (pathname === '/sitemap.xml' && method === 'GET') {
       const staticPaths = ['/', '/features', '/how-it-works', '/pricing', '/news', '/faq', '/privacy', '/security', '/terms', '/contact'];
-      const newsUrls = getPublicNews().map((item) => ({
+      const newsUrls = (await getPublicNews()).map((item) => ({
         loc: `${SITE_URL}/news/${encodeURIComponent(item.slug)}`,
         lastmod: (item.updatedAt || item.publishAt || '').slice(0, 10),
       }));
@@ -257,23 +260,32 @@ const server = http.createServer(async (req, res) => {
       return res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${xmlItems}</urlset>`);
     }
 
-    // Uploaded images
+    // Uploaded images (PostgreSQL first, then local disk fallback)
     if (pathname.startsWith('/uploads/') && method === 'GET') {
       const file = path.basename(pathname);
+      const dbFile = await getUploadedFile(file);
+      if (dbFile) {
+        setSecurityHeaders(res);
+        res.writeHead(200, {
+          'Content-Type': dbFile.mime,
+          'Cache-Control': 'public, max-age=86400',
+        });
+        return res.end(dbFile.data);
+      }
       if (serveStaticFile(res, UPLOADS_DIR, file)) return;
       return sendJson(res, 404, { error: 'Not found' });
     }
 
     // Public API: Config
     if (pathname === '/api/config' && method === 'GET') {
-      return sendJson(res, 200, getConfig());
+      return sendJson(res, 200, await getConfig());
     }
 
     // Public API: News list
     if (pathname === '/api/news' && method === 'GET') {
       const category = (url.searchParams.get('category') || '').trim();
       const q = (url.searchParams.get('q') || '').trim().toLowerCase();
-      let items = getPublicNews();
+      let items = await getPublicNews();
       if (category && category !== 'all') items = items.filter((x) => x.category === category);
       if (q) {
         items = items.filter((x) => {
@@ -287,7 +299,7 @@ const server = http.createServer(async (req, res) => {
     // Public API: Single News article
     if (pathname.startsWith('/api/news/') && method === 'GET') {
       const slug = decodeURIComponent(pathname.slice('/api/news/'.length));
-      const all = getPublicNews();
+      const all = await getPublicNews();
       const idx = all.findIndex((x) => x.slug === slug);
       if (idx === -1) return sendJson(res, 404, { error: 'Article not found' });
       return sendJson(res, 200, {
@@ -314,7 +326,7 @@ const server = http.createServer(async (req, res) => {
       if (name.length < 2) return sendJson(res, 400, { error: 'Name is required.' });
       if (contact.length < 3) return sendJson(res, 400, { error: 'Contact is required.' });
       if (message.length < 10) return sendJson(res, 400, { error: 'Message must be at least 10 characters.' });
-      const saved = addInquiry({ name, contact, type: body.type, message });
+      const saved = await addInquiry({ name, contact, type: body.type, message });
       return sendJson(res, 201, { ok: true, id: saved.id });
     }
 
@@ -354,13 +366,13 @@ const server = http.createServer(async (req, res) => {
     // Protected Admin API
     if (pathname === '/api/admin/news' && method === 'GET') {
       if (!requireAdmin(req, res)) return;
-      return sendJson(res, 200, { items: getAllNews() });
+      return sendJson(res, 200, { items: await getAllNews() });
     }
 
     if (pathname === '/api/admin/news' && method === 'POST') {
       if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req, 4 * 1024 * 1024);
-      const created = createNewsArticle(body);
+      const created = await createNewsArticle(body);
       return sendJson(res, 201, { item: created });
     }
 
@@ -368,7 +380,7 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdmin(req, res)) return;
       const id = decodeURIComponent(pathname.slice('/api/admin/news/'.length));
       const body = await readJsonBody(req, 4 * 1024 * 1024);
-      const updated = updateNewsArticle(id, body);
+      const updated = await updateNewsArticle(id, body);
       if (!updated) return sendJson(res, 404, { error: 'Article not found' });
       return sendJson(res, 200, { item: updated });
     }
@@ -376,7 +388,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/admin/news/') && method === 'DELETE') {
       if (!requireAdmin(req, res)) return;
       const id = decodeURIComponent(pathname.slice('/api/admin/news/'.length));
-      const ok = deleteNewsArticle(id);
+      const ok = await deleteNewsArticle(id);
       if (!ok) return sendJson(res, 404, { error: 'Article not found' });
       return sendJson(res, 200, { ok: true });
     }
@@ -384,12 +396,12 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/admin/config' && method === 'PUT') {
       if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req, 128 * 1024);
-      return sendJson(res, 200, saveConfig(body));
+      return sendJson(res, 200, await saveConfig(body));
     }
 
     if (pathname === '/api/admin/inquiries' && method === 'GET') {
       if (!requireAdmin(req, res)) return;
-      return sendJson(res, 200, { items: getInquiries() });
+      return sendJson(res, 200, { items: await getInquiries() });
     }
 
     // Unknown API route
@@ -404,16 +416,21 @@ const server = http.createServer(async (req, res) => {
     }
 
     // SPA HTML routes with dynamic SEO meta tags
-    return serveHtmlRoute(res, pathname);
+    return await serveHtmlRoute(res, pathname);
   } catch (err) {
     console.error('[server error]', err);
-    return sendJson(res, 400, { error: err?.message || 'Bad request' });
+    return sendJson(res, 400, { error: 'Request could not be processed.' });
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`AI Yordamchi server running at http://${HOST}:${PORT}`);
-  if (!isAuthConfigured()) {
-    console.log('Notice: Admin auth is disabled until ADMIN_USERNAME, ADMIN_PASSWORD_HASH, and SESSION_SECRET are set.');
-  }
-});
+initStore()
+  .catch((err) => console.error('[startup] store init warning:', err.message))
+  .finally(() => {
+    server.listen(PORT, HOST, () => {
+      console.log(`AI Yordamchi server running at http://${HOST}:${PORT}`);
+      console.log(`Storage mode: ${getDbStatus().mode}`);
+      if (!isAuthConfigured()) {
+        console.log('Notice: Admin auth is disabled until ADMIN_USERNAME, ADMIN_PASSWORD_HASH, and SESSION_SECRET are set.');
+      }
+    });
+  });
